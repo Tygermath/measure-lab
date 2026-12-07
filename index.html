@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measure Lab</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#1c2433;--mute:#5b6577;--line:#dfe4ec;--pri:#2563eb;--prid:#1d4ed8;
+--ok:#15803d;--okbg:#e7f6ec;--warn:#b45309;--warnbg:#fff4e0;--bad:#b91c1c;--badbg:#fdeaea;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 14px 40px}
+.top{display:flex;align-items:center;gap:12px;padding:6px 0 12px}
+.brand{display:flex;align-items:center;gap:8px;flex:1}
+.brand h1{font-size:1.25rem;margin:0}
+.logo{font-size:1.5rem}
+.badge{background:#e0e7ff;color:#3730a3;border-radius:99px;padding:3px 12px;font-size:.85rem;font-weight:600}
+.badge:empty{display:none}
+.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn:hover{background:#f1f4fa}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--prid)}
+.btn.lockon{background:#16a34a;border-color:#16a34a;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent}
+.link{background:none;border:0;color:var(--pri);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
+.screen[hidden]{display:none}
+.lead{font-size:1.05rem;color:var(--mute);max-width:760px}
+.cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:18px 0}
+.lvl,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.lvl h2{margin:0 0 6px;font-size:1.15rem}
+.lvl p{color:var(--mute);margin:0 0 12px}
+.lvl.locked{opacity:.6}
+.small{font-size:.85rem;color:var(--mute)}
+h3{margin:18px 0 8px;font-size:1rem}
+.card h3{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pc{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.pc:hover:not(:disabled){border-color:#9db7f5}
+.pc.sel{border-color:var(--pri);background:#eef3ff}
+.pc:disabled{opacity:.4;cursor:not-allowed}
+.pc .em{font-size:1.7rem;line-height:1.1}
+.pc b{font-size:.98rem}
+.pc span.d{font-size:.8rem;color:var(--mute)}
+.pc .tick{color:var(--ok);font-weight:700}
+.pickbar{display:flex;gap:12px;align-items:center;margin:18px 0;flex-wrap:wrap}
+.measure{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.titlebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.titlebar h2{margin:0;font-size:1.1rem;flex:1;min-width:200px}
+.tabs{display:flex;gap:6px}
+.tab{font:inherit;border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 14px;cursor:pointer;font-weight:600}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.hint{background:#eef3ff;border:1px solid #cdd9fb;color:#1e3a8a;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:.95rem;min-height:2.6em}
+div.stagewrap{position:relative}.stagebtn{position:absolute;top:8px;right:8px;z-index:2;padding:5px 10px;font-size:.85rem;background:rgba(255,255,255,.92)}
+svg#stage{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;border:1px solid var(--line);border-radius:14px;background:#fbfcfe}
+.panel{display:flex;flex-direction:column;gap:12px}
+.steps{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.steps li{flex:1;text-align:center;font-size:.8rem;font-weight:600;padding:6px 2px;border-radius:8px;background:#eef0f4;color:#7b8494}
+.steps li.cur{background:var(--pri);color:#fff}
+.steps li.done{background:#d9f2e1;color:var(--ok)}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.row label{flex:0 0 96px;font-size:.9rem;color:var(--mute)}
+.row select,.row input[type=text],.ans input{font:inherit;padding:6px 8px;border:1px solid #c7cfdc;border-radius:8px;flex:1;min-width:0;background:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ans label{display:block;font-size:.9rem;color:var(--mute);margin:8px 0 3px}
+.ans .in{display:flex;gap:8px;align-items:center}
+.ans .u{color:var(--mute);min-width:2.5em}
+.qt{margin:10px 0 6px;font-size:.92rem}.opts{display:flex;gap:16px;flex-wrap:wrap}.opts label{display:inline;font-size:.95rem;color:var(--ink);margin:0}.calc{margin:10px 0;padding:8px 10px;background:#f6f7fa;border-radius:10px;font-size:.95rem}
+.fb{margin-top:10px;border-radius:10px;padding:8px 12px;font-size:.93rem}
+.fb:empty{display:none}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.warn{background:var(--warnbg);color:var(--warn)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb .btns{margin-top:8px}
+input[type=range]{width:100%}
+details summary{cursor:pointer;font-weight:600}
+details p,details li{font-size:.9rem;color:#334}
+details ol{padding-left:20px;margin:6px 0}
+dialog{border:0;border-radius:18px;max-width:560px;width:calc(100% - 24px);padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,25,40,.5)}
+dialog h2{margin-top:0}
+.q{margin:12px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.q input{font:inherit;padding:5px 8px;border:1px solid #c7cfdc;border-radius:8px;width:110px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{font:inherit;font-size:1.2rem;min-width:2.2em;border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;cursor:pointer}
+.chip.sel{border-color:var(--pri);background:#eef3ff}
+.chip.dot{border:0;background:none;cursor:default;min-width:.6em;padding:4px 0}
+.mark{font-weight:700;margin-left:6px}
+.mark.ok{color:var(--ok)}.mark.bad{color:var(--bad)}
+@media (max-width:900px){
+ .measure{grid-template-columns:minmax(0,1fr)}
+ .row label{flex-basis:90px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <button id="btnMenu" class="btn ghost" hidden>← Menu</button>
+  <div class="brand"><span class="logo">📏</span><h1>Measure Lab</h1></div>
+  <span id="badge" class="badge"></span>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="home" class="screen">
+  <p class="lead">Align a measuring tool with an object, lock it, then slide the magnifier along the scale to read it. How many digits can you trust?</p>
+  <div class="cards2">
+    <article class="lvl">
+      <h2>Level 1 · Rectangle Challenge</h2>
+      <p>Measure the length and the width of a rectangle with a ruler. Choose a finer scale to get within ±0.05&nbsp;cm.</p>
+      <button id="startL1" class="btn pri">Start Level 1</button>
+    </article>
+    <article class="lvl" id="lvl2">
+      <h2>Level 2 · Measurement Lab</h2>
+      <p id="l2text">Pick an object — a virus, Taipei 101, the Earth, a hair, a wheel… — and a tool: ruler, tape measure, vernier caliper or micrometer screw gauge.</p>
+      <button id="startL2" class="btn pri">Choose object &amp; tool</button>
+    </article>
+  </div>
+  <p class="small"><button id="resetProg" class="link">Reset progress</button> · <button id="unlockAll" class="link">Teacher: unlock Level 2</button></p>
+</section>
+
+<!-- PICKER -->
+<section id="pick" class="screen" hidden>
+  <h2 style="margin:6px 0">Level 2 · Measurement Lab</h2>
+  <h3>1. What do you want to measure?</h3>
+  <div id="objGrid" class="grid"></div>
+  <h3>2. Which tool?</h3>
+  <div id="toolGrid" class="grid"></div>
+  <div class="pickbar"><button id="goMeasure" class="btn pri" disabled>Start measuring</button><span id="pickNote" class="small">Greyed-out choices cannot be combined (the object is outside the tool’s range).</span></div>
+</section>
+
+<!-- MEASURE -->
+<section id="measure" class="screen" hidden>
+ <div class="measure">
+  <div>
+   <div class="titlebar"><h2 id="mTitle"></h2><div id="dimTabs" class="tabs"></div></div>
+   <div id="hint" class="hint"></div>
+   <div class="stagewrap"><button id="btnNew" class="btn stagebtn" hidden>New rectangle</button>
+   <svg id="stage" viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Measuring stage">
+    <defs>
+      <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#e8ecf3" stroke-width="1"/></pattern>
+      <clipPath id="lensClip"><circle id="lensClipC" cx="0" cy="0" r="120"/></clipPath>
+    </defs>
+    <rect width="1000" height="680" fill="url(#grid)"/>
+    <g id="world"><g id="gObj"></g><g id="gTool"></g><g id="gGuide"></g></g>
+    <g id="lensG" visibility="hidden">
+      <g clip-path="url(#lensClip)">
+        <circle id="lensBg" r="120" fill="#fffef8"/>
+        <use id="lensUse" href="#world"/>
+        <line id="lensX1" stroke="#2563eb" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        <line id="lensX2" stroke="#2563eb" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      </g>
+      <line id="lensHandle" stroke="#7b5a3a" stroke-width="16" stroke-linecap="round" data-drag="lens"/>
+      <circle id="lensRing" fill="none" stroke="#475569" stroke-width="9"/>
+      <circle id="lensGlass" fill="transparent" data-drag="lens" style="cursor:grab"/>
+    </g>
+   </svg></div>
+  </div>
+  <aside class="panel">
+    <div class="card"><ol id="steps" class="steps"><li>① Align</li><li>② Magnify</li><li>③ Answer</li></ol></div>
+    <div class="card" id="toolCard"></div>
+    <div class="card" id="lensCard">
+      <h3>🔍 Magnifier</h3>
+      <div class="row"><label for="zoom">Zoom</label><input id="zoom" type="range" min="0" max="100" step="1"><b id="zoomV" style="min-width:3.5em;text-align:right"></b></div>
+      <div class="btns"><button id="zoomAuto" class="btn">Auto zoom</button><span class="small" style="align-self:center">Drag the lens to move it. Zoom out to read the big digits, zoom in for the last one.</span></div>
+    </div>
+    <div class="card ans" id="ansCard"></div>
+    <div class="card" id="howCard"></div>
+  </aside>
+ </div>
+</section>
+</main>
+<dialog id="dlg"></dialog>
+</div>
+
+<script>
+(() => {
+'use strict';
+const W = 1000, H = 680;
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const svg = $('stage'), gObj = $('gObj'), gTool = $('gTool'), gGuide = $('gGuide');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fmt = v => String(Number(v.toFixed(6)));
+function mk(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, size, o = {}) {
+  const t = mk('text', { x, y, 'font-size': size, 'text-anchor': o.anchor || 'middle', 'font-family': 'system-ui,Segoe UI,Arial,sans-serif', fill: o.fill || '#1f2937' }, parent);
+  if (o.weight) t.setAttribute('font-weight', o.weight);
+  t.textContent = s;
+  return t;
+}
+const estDp = st => dp(String(Number((st / 10).toFixed(8))));
+const dp = s => { const m = String(s).trim().match(/\.(\d+)/); return m ? m[1].length : 0; };
+const parseNum = s => { const v = parseFloat(String(s).replace(',', '.')); return isFinite(v) ? v : NaN; };
+const roundTo = (x, d) => Number(Math.round(Number(x + 'e' + d)) + 'e-' + d);
+
+/* ---------------------------------------------------------------- data */
+const STEPS = [1, 0.1];           // finest scale, as a fraction of the object's "base" unit
+const TAPE_STEPS = [1, 0.1];
+const CAL_N = [10, 20, 50];                          // vernier divisions -> 0.1 / 0.05 / 0.02 mm
+
+const TOOLS = {
+  ruler:  { name: 'Straight ruler', desc: 'Choose its length and its finest scale.',
+            icon: '<svg viewBox="0 0 60 24" width="54" height="22"><rect x="1" y="4" width="58" height="16" rx="2" fill="#fdf1c8" stroke="#a8873a"/><path d="M6 4v8M12 4v5M18 4v8M24 4v5M30 4v8M36 4v5M42 4v8M48 4v5M54 4v8" stroke="#222" fill="none"/></svg>' },
+  tape:   { name: 'Tape measure', desc: 'Hook on the edge, pull the tape out, lock it.',
+            icon: '<svg viewBox="0 0 60 24" width="54" height="22"><rect x="2" y="3" width="22" height="18" rx="6" fill="#1f2937"/><rect x="24" y="8" width="34" height="8" fill="#f7d046" stroke="#9a7d0a"/><rect x="57" y="5" width="2" height="14" fill="#4b5563"/></svg>' },
+  caliper:{ name: 'Vernier caliper', desc: 'Main scale + sliding vernier scale. Reads to 0.1, 0.05 or 0.02 mm. Range 0–90 mm.',
+            icon: '<svg viewBox="0 0 60 24" width="54" height="22"><rect x="2" y="3" width="56" height="7" fill="#d5dae1" stroke="#7a8494"/><rect x="2" y="10" width="5" height="13" fill="#aab3c0"/><rect x="26" y="10" width="14" height="5" fill="#9db4cf"/><rect x="26" y="10" width="5" height="13" fill="#8fa6c2"/></svg>' },
+  mic:    { name: 'Micrometer screw gauge', desc: 'Sleeve scale + thimble scale. Reads to 0.01 mm. Range 0–25 mm.',
+            icon: '<svg viewBox="0 0 60 24" width="54" height="22"><path d="M8 12 C4 24 20 26 30 20" fill="none" stroke="#3b82c4" stroke-width="5" stroke-linecap="round"/><rect x="26" y="9" width="18" height="6" fill="#e5e7eb" stroke="#8a93a0"/><rect x="44" y="6" width="10" height="12" rx="2" fill="#9aa5b5"/></svg>' }
+};
+
+/* ---- object drawings (microscope / "scaled" views, used with ruler & tape) ---- */
+function bRect(g, o) {
+  const p = o.bs / o.base, Lp = o.dims[0].value * p, Wp = o.dims[1].value * p;
+  const x1 = 500 - Lp / 2, y1 = 270 - Wp / 2;
+  mk('rect', { x: x1, y: y1, width: Lp, height: Wp, fill: '#cfe3ff', stroke: '#1e3a8a', 'stroke-width': 2 }, g);
+  return { length: [x1, x1 + Lp], width: [y1, y1 + Wp] };
+}
+function bCovid(g, o) {
+  const R = o.dims[0].value * o.bs / o.base / 2, cx = 500, cy = 300;
+  for (let a = 0; a < 360; a += 10) {
+    const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    mk('line', { x1: cx + c * R * .8, y1: cy + s * R * .8, x2: cx + c * (R - 4), y2: cy + s * (R - 4), stroke: '#6d597a', 'stroke-width': 3 }, g);
+    mk('circle', { cx: cx + c * (R - 4), cy: cy + s * (R - 4), r: 4, fill: '#b56576' }, g);
+  }
+  mk('circle', { cx, cy, r: R * .82, fill: '#e56b6f', stroke: '#6d597a', 'stroke-width': 2 }, g);
+  [[-.3,-.2,.12],[.25,-.3,.09],[.1,.3,.11],[-.25,.35,.07],[.4,.1,.06]].forEach(([x,y,r]) => mk('circle', { cx: cx + x * R, cy: cy + y * R, r: r * R, fill: '#f4a6a8', opacity: .7 }, g));
+  return { d: [cx - R, cx + R] };
+}
+function bT101(g, o) {
+  const Hh = o.dims[0].value * o.bs / o.base, gb = 610, top = gb - Hh, cx = 500;
+  mk('rect', { x: 300, y: gb, width: 400, height: 8, fill: '#6b7280' }, g);
+  mk('rect', { x: cx - 62, y: gb - .09 * Hh, width: 124, height: .09 * Hh, fill: '#4b6a88' }, g);
+  for (let i = 0; i < 8; i++) {
+    const yb = gb - .09 * Hh - i * .0875 * Hh, yt = yb - .0875 * Hh, wb = 58 - i * 3.2, wt = wb + 13;
+    mk('polygon', { points: `${cx-wb/2},${yb} ${cx+wb/2},${yb} ${cx+wt/2},${yt} ${cx-wt/2},${yt}`, fill: i % 2 ? '#38a89d' : '#2f8f83', stroke: '#1f5f58', 'stroke-width': 1 }, g);
+  }
+  mk('rect', { x: cx - 14, y: gb - .84 * Hh, width: 28, height: .05 * Hh, fill: '#4b6a88' }, g);
+  mk('polygon', { points: `${cx-5},${gb-.84*Hh} ${cx},${top} ${cx+5},${gb-.84*Hh}`, fill: '#374151' }, g);
+  return { h: [top, gb] };
+}
+function bEarth(g, o) {
+  const R = o.dims[0].value * o.bs / o.base / 2, cx = 500, cy = 330;
+  const cp = mk('clipPath', { id: 'earthClip' }, g); mk('circle', { cx, cy, r: R }, cp);
+  mk('circle', { cx, cy, r: R, fill: '#3a86c8' }, g);
+  const grp = mk('g', { 'clip-path': 'url(#earthClip)' }, g);
+  const blobs = [
+    [[-.1,-.7],[.25,-.6],[.35,-.2],[.3,.3],[.15,.65],[-.05,.4],[-.15,0],[-.25,-.3]],
+    [[-.75,-.5],[-.45,-.55],[-.4,-.2],[-.5,.1],[-.35,.4],[-.45,.7],[-.6,.3],[-.7,-.1]],
+    [[.4,-.65],[.8,-.45],[.85,-.1],[.6,0],[.45,-.25]]];
+  blobs.forEach(b => mk('polygon', { points: b.map(([x, y]) => `${cx + x * R},${cy + y * R}`).join(' '), fill: '#5aa469' }, grp));
+  mk('ellipse', { cx, cy: cy - R, rx: R * .5, ry: R * .13, fill: '#f1f5f9' }, grp);
+  mk('ellipse', { cx, cy: cy + R, rx: R * .55, ry: R * .12, fill: '#f1f5f9' }, grp);
+  mk('circle', { cx, cy, r: R, fill: 'none', stroke: '#1d4f86', 'stroke-width': 2 }, g);
+  return { d: [cx - R, cx + R] };
+}
+function bHair(g, o) {
+  const wp = o.dims[0].value * o.bs / o.base, x1 = 500 - wp / 2;
+  mk('rect', { x: x1, y: -10, width: wp, height: 700, fill: '#3a2a1f' }, g);
+  mk('rect', { x: x1 + wp * .35, y: -10, width: wp * .2, height: 700, fill: '#fff', opacity: .12 }, g);
+  for (let y = 20; y < 680; y += 46) mk('path', { d: `M${x1} ${y} q${wp/2} 12 ${wp} 0`, fill: 'none', stroke: '#1d140d', 'stroke-width': 1.5, opacity: .6 }, g);
+  return { d: [x1, x1 + wp] };
+}
+function bWheel(g, o) {
+  const R = o.dims[0].value * o.bs / o.base / 2, cx = 500, cy = 300;
+  mk('circle', { cx, cy, r: R, fill: '#1f2933' }, g);
+  mk('circle', { cx, cy, r: R * .66, fill: '#c9ced6', stroke: '#8b94a3', 'stroke-width': 2 }, g);
+  for (let i = 0; i < 5; i++) { const a = i * 72 * Math.PI / 180 - Math.PI / 2;
+    mk('line', { x1: cx, y1: cy, x2: cx + Math.cos(a) * R * .62, y2: cy + Math.sin(a) * R * .62, stroke: '#7b8494', 'stroke-width': R * .09, 'stroke-linecap': 'round' }, g); }
+  mk('circle', { cx, cy, r: R * .17, fill: '#6b7280' }, g);
+  mk('circle', { cx, cy, r: R * .06, fill: '#d1d5db' }, g);
+  return { d: [cx - R, cx + R] };
+}
+function bNut(g, o) {
+  const Wd = o.dims[0].value * o.bs / o.base, cx = 500, cy = 300;
+  hexShape(g, cx - Wd / 2, cy, Wd);
+  return { w: [cx - Wd / 2, cx + Wd / 2] };
+}
+function bDisc(g, o) {
+  const Wd = o.dims[0].value * o.bs / o.base, x1 = 500 - Wd / 2;
+  mk('rect', { x: x1, y: 120, width: Wd, height: 360, fill: '#d4a94a', stroke: '#8a6a1f', 'stroke-width': 2 }, g);
+  mk('rect', { x: x1 + Wd * .15, y: 120, width: Wd * .2, height: 360, fill: '#fff', opacity: .25 }, g);
+  txt(g, 500, 510, 'edge-on view (height not to scale)', 14, { fill: '#6b7280' });
+  return { t: [x1, x1 + Wd] };
+}
+function hexShape(g, x0, cy, Wd) {
+  const Hc = Wd * 1.1547;
+  mk('polygon', { points: `${x0},${cy-Hc/4} ${x0+Wd/2},${cy-Hc/2} ${x0+Wd},${cy-Hc/4} ${x0+Wd},${cy+Hc/4} ${x0+Wd/2},${cy+Hc/2} ${x0},${cy+Hc/4}`, fill: '#9aa5b1', stroke: '#4b5563', 'stroke-width': 2 }, g);
+  mk('circle', { cx: x0 + Wd / 2, cy, r: Wd * .26, fill: '#fbfcfe', stroke: '#4b5563', 'stroke-width': 2 }, g);
+}
+/* objects as clamped by caliper / micrometer (x0 = left jaw face) */
+function drawClamp(g, o, x0, cy, sc, sizeMM) {
+  const Wd = Math.max(sizeMM * sc, 1.2);
+  if (o.id === 'nut') hexShape(g, x0, cy, Wd);
+  else if (o.id === 'hair') mk('rect', { x: x0, y: cy - 70, width: Wd, height: 140, fill: '#3a2a1f' }, g);
+  else mk('rect', { x: x0, y: cy - 100, width: Wd, height: 200, fill: '#d4a94a', stroke: '#8a6a1f' }, g);
+}
+
+const RECT = { id: 'rect', name: 'Rectangle', unit: 'cm', units: [{ n: 'cm', k: 1 }, { n: 'm', k: 0.01 }, { n: 'mm', k: 10 }], base: 1, bs: 55, lens: [6, 10, 12], defLen: 10, tools: ['ruler'], build: bRect,
+  dims: [{ key: 'length', label: 'Length', axis: 'h', value: 6.37, tol: .05 }, { key: 'width', label: 'Width', axis: 'v', value: 3.84, tol: .05 }] };
+const OBJECTS = [
+  { id: 'covid', name: 'COVID-19 virus', emoji: '🦠', unit: 'nm', units: [{ n: 'nm', k: 1 }, { n: 'µm', k: 0.001 }], base: 10, bs: 55, lens: [6, 11, 13], defLen: 11, tools: ['ruler'], build: bCovid,
+    info: 'Typical virus particle, diameter including spikes (magnified view).',
+    dims: [{ key: 'd', label: 'Diameter', axis: 'h', value: 96.4, tol: 1 }] },
+  { id: 't101', name: 'Taipei 101', emoji: '🏙️', unit: 'm', units: [{ n: 'm', k: 1 }, { n: 'km', k: 0.001 }, { n: 'cm', k: 100 }], base: 100, bs: 70, lens: [4, 6, 8], defLen: 6, tools: ['ruler', 'tape'], build: bT101,
+    info: 'Height from the ground to the tip of the spire.',
+    dims: [{ key: 'h', label: 'Height', axis: 'v', value: 508, tol: 2 }] },
+  { id: 'earth', name: 'The Earth', emoji: '🌍', unit: 'km', units: [{ n: 'km', k: 1 }, { n: 'm', k: 1000 }], base: 1000, bs: 40, lens: [10, 14, 16], defLen: 14, tools: ['ruler'], build: bEarth,
+    info: 'Mean diameter of the planet.',
+    dims: [{ key: 'd', label: 'Diameter', axis: 'h', value: 12742, tol: 60 }] },
+  { id: 'hair', name: 'A human hair', emoji: '💇', unit: 'µm', units: [{ n: 'µm', k: 1 }, { n: 'mm', k: 0.001 }, { n: 'nm', k: 1000 }], base: 10, bs: 55, lens: [5, 9, 11], defLen: 9, tools: ['ruler', 'mic'], build: bHair, mmf: .001,
+    info: 'Thickness of one hair under a microscope.',
+    dims: [{ key: 'd', label: 'Thickness', axis: 'h', value: 72.4, tol: 1 }] },
+  { id: 'wheel', name: 'A car wheel', emoji: '🛞', unit: 'cm', units: [{ n: 'cm', k: 1 }, { n: 'm', k: 0.01 }, { n: 'mm', k: 10 }], base: 10, bs: 55, lens: [5, 8, 10], defLen: 8, tools: ['ruler', 'tape'], build: bWheel,
+    info: 'Outer diameter of the tyre.',
+    dims: [{ key: 'd', label: 'Diameter', axis: 'h', value: 63.5, tol: .5 }] },
+  { id: 'nut', name: 'A hex nut', emoji: '🔩', unit: 'mm', units: [{ n: 'mm', k: 1 }, { n: 'cm', k: 0.1 }, { n: 'm', k: 0.001 }], base: 10, bs: 100, lens: [1, 2, 3], defLen: 2, tools: ['ruler', 'caliper', 'mic'], build: bNut, mmf: 1,
+    info: 'Distance across two opposite flat sides.',
+    dims: [{ key: 'w', label: 'Width across flats', axis: 'h', value: 17.46, tol: .2 }] },
+  { id: 'disc', name: 'A brass disc', emoji: '🪙', unit: 'mm', units: [{ n: 'mm', k: 1 }, { n: 'cm', k: 0.1 }, { n: 'µm', k: 1000 }], base: 1, bs: 100, lens: [2, 3, 4], defLen: 3, tools: ['ruler', 'caliper', 'mic'], build: bDisc, mmf: 1,
+    info: 'Thickness of a small brass disc.',
+    dims: [{ key: 't', label: 'Thickness', axis: 'h', value: 2.35, tol: .02 }] }
+];
+const OBJ = Object.fromEntries(OBJECTS.concat(RECT).map(o => [o.id, o]));
+
+/* ---------------------------------------------------------------- state */
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem('measureLab') || '{}'); } catch (e) { return {}; } },
+  set(o) { try { localStorage.setItem('measureLab', JSON.stringify(o)); } catch (e) {} }
+};
+let prog = store.get(); prog.l1 = !!prog.l1; prog.done = prog.done || {};
+const save = () => store.set(prog);
+
+const S = { level: 1, obj: null, tool: 'ruler', dimIdx: 0, locked: false,
+  ruler: { x: 60, y: 600, rot: 0, len: 10, step: 1 }, cal: { p: 0, n: 10 }, mic: { p: 0 },
+  lens: { x: 500, y: 300, z: 6, auto: true }, ok: [], ext: null, reading: null, finest: null };
+const pick = { obj: null, tool: null };
+const curDim = () => S.obj.dims[S.dimIdx];
+const UK = () => S.obj.units[S.ruler.u || 0].k;
+const UN = () => S.obj.units[S.ruler.u || 0].n;
+const isLin = () => S.tool === 'ruler' || S.tool === 'tape';
+const sizeMM = () => curDim().value * S.obj.mmf;
+
+/* ---------------------------------------------------------------- screens */
+function show(name) {
+  for (const id of ['home', 'pick', 'measure']) $(id).hidden = id !== name;
+  $('btnMenu').hidden = name === 'home';
+  $('badge').textContent = name === 'measure' ? (S.level === 1 ? 'Level 1' : 'Level 2') : name === 'pick' ? 'Level 2' : '';
+}
+function renderHome() {
+  $('lvl2').classList.toggle('locked', !prog.l1);
+  $('startL2').disabled = !prog.l1;
+  $('l2text').textContent = prog.l1
+    ? 'Pick an object — a virus, Taipei 101, the Earth, a hair, a wheel… — and a tool: ruler, tape measure, vernier caliper or micrometer screw gauge.'
+    : '🔒 Pass Level 1 to unlock.';
+  $('startL1').textContent = prog.l1 ? '✓ Play Level 1 again' : 'Start Level 1';
+}
+$('btnMenu').onclick = () => { if (S.screen === 'measure' && S.level === 2) openPicker(); else { renderHome(); show('home'); S.screen = 'home'; } };
+$('startL1').onclick = startL1;
+$('startL2').onclick = openPicker;
+$('resetProg').onclick = () => { prog = { l1: false, done: {} }; save(); renderHome(); };
+$('unlockAll').onclick = () => { prog.l1 = true; save(); renderHome(); };
+
+function openPicker() {
+  S.screen = 'pick'; show('pick'); renderPicker();
+}
+function renderPicker() {
+  const og = $('objGrid'), tg = $('toolGrid');
+  og.innerHTML = ''; tg.innerHTML = '';
+  OBJECTS.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'pc' + (pick.obj === o.id ? ' sel' : '');
+    b.disabled = !!pick.tool && !o.tools.includes(pick.tool);
+    const done = o.tools.filter(t => prog.done[o.id + '_' + t]).length;
+    b.innerHTML = `<span class="em">${o.emoji}</span><b>${o.name}</b><span class="d">${o.info}</span>${done ? `<span class="tick">✓ ${done}/${o.tools.length} tools</span>` : ''}`;
+    b.onclick = () => { pick.obj = pick.obj === o.id ? null : o.id; renderPicker(); };
+    og.appendChild(b);
+  });
+  Object.keys(TOOLS).forEach(id => {
+    const t = TOOLS[id], b = document.createElement('button');
+    b.className = 'pc' + (pick.tool === id ? ' sel' : '');
+    b.disabled = !!pick.obj && !OBJ[pick.obj].tools.includes(id);
+    b.innerHTML = `${t.icon}<b>${t.name}</b><span class="d">${t.desc}</span>`;
+    b.onclick = () => { pick.tool = pick.tool === id ? null : id; renderPicker(); };
+    tg.appendChild(b);
+  });
+  $('goMeasure').disabled = !(pick.obj && pick.tool);
+}
+$('goMeasure').onclick = () => startMeasure(2, pick.obj, pick.tool);
+
+function startL1() {
+  const rnd = (a, b) => { let v; do { v = Math.round((a + Math.random() * (b - a)) * 100) / 100; } while (Math.round(v * 100) % 5 === 0); return v; };
+  RECT.dims[0].value = rnd(5, 9.5);
+  RECT.dims[1].value = rnd(2.8, 4.6);
+  startMeasure(1, 'rect', 'ruler');
+}
+function startMeasure(level, objId, tool) {
+  S.level = level; S.obj = OBJ[objId]; S.tool = tool; S.dimIdx = 0; S.ok = []; S.reading = null;
+  S.ruler.step = 1; S.ruler.u = 0; S.cal.n = 10; S.lens.auto = true;
+  S.screen = 'measure';
+  show('measure');
+  initTool();
+  renderAll();
+}
+function initTool() {
+  const o = S.obj, d = curDim();
+  S.locked = false; placeLens();
+  if (isLin()) {
+    const v = d.axis === 'v';
+    Object.assign(S.ruler, { rot: v ? -90 : 0, x: v ? 120 : 60, y: v ? 650 : 600 });
+    S.ruler.len = S.tool === 'ruler' ? o.defLen : 1;
+    if (S.tool === 'tape' && !TAPE_STEPS.includes(S.ruler.step)) S.ruler.step = 1;
+  } else if (S.tool === 'caliper') S.cal.p = Math.min(40, sizeMM() + 8);
+  else S.mic.p = Math.min(25, sizeMM() + 6);
+}
+function setDim(i) { S.dimIdx = i; initTool(); renderAll(); }
+
+/* ---------------------------------------------------------------- stage rendering */
+function buildObject() {
+  gObj.textContent = '';
+  S.ext = isLin() ? S.obj.build(gObj, S.obj) : null;
+}
+function buildGuides() {
+  gGuide.textContent = '';
+  if (!isLin()) return;
+  const d = curDim();
+  for (const v of S.ext[d.key]) {
+    const a = d.axis === 'h' ? { x1: v, y1: 0, x2: v, y2: H } : { x1: 0, y1: v, x2: W, y2: v };
+    mk('line', Object.assign(a, { stroke: '#e11d48', 'stroke-width': 1.1, 'stroke-dasharray': '5 4', 'stroke-opacity': .8, 'vector-effect': 'non-scaling-stroke' }), gGuide);
+  }
+}
+function buildTool() {
+  gTool.textContent = '';
+  if (isLin()) buildLinear(); else if (S.tool === 'caliper') buildCaliper(); else buildMic();
+}
+
+/* ---- ruler & tape ---- */
+let linG = null;
+function buildLinear() {
+  const o = S.obj, r = S.ruler, tape = S.tool === 'tape';
+  const g = linG = mk('g', { 'data-drag': 'ruler', style: 'cursor:grab' }, gTool);
+  const hgt = tape ? 44 : 56, bs = o.bs, L = r.len * bs;
+  if (tape) mk('path', { d: `M0 -10H-9V${hgt+8}H0Z`, fill: '#4b5563' }, g);
+  mk('rect', { x: 0, y: 0, width: L, height: hgt, rx: 2, fill: tape ? '#f7d046' : '#fdf1c8', 'fill-opacity': .96,
+    stroke: S.locked ? '#16a34a' : (tape ? '#9a7d0a' : '#a8873a'), 'stroke-width': S.locked ? 3 : 1.2 }, g);
+  const sh = Math.round(r.step * 100), N = Math.round(r.len * 100 / sh);
+  const Ht = tape ? [22, 18, 14, 11, 8] : [26, 21, 16, 12, 9];
+  const sw = [1.8, 1.4, 1.2, 1, .9], tiers = [[], [], [], [], []];
+  const labM = [1, 2, 5, 10].find(m => m * bs >= 46) || 10;
+  for (let i = 0; i <= N; i++) {
+    const h = i * sh, t = h % 100 === 0 ? 0 : h % 50 === 0 ? 1 : h % 10 === 0 ? 2 : h % 5 === 0 ? 3 : 4, x = h / 100 * bs;
+    tiers[t].push(`M${x} 0v${Ht[t]}`);
+    if (t === 0 && Math.round(h / 100) % labM === 0)
+      txt(g, i === 0 ? x + 2 : x, Ht[0] + 13, fmt(h / 100 * o.base * UK()), 13, { anchor: i === 0 ? 'start' : 'middle' });
+    else if (t === 2 && r.step <= 0.05) {
+      const fs = Math.max(.1 * bs * .62, 2.2);
+      txt(g, x, Ht[2] + fs + 1.5, fmt(h / 100 * o.base * UK()), fs, { fill: '#444' });
+    }
+  }
+  tiers.forEach((a, t) => { if (a.length) mk('path', { d: a.join(''), stroke: '#222', 'stroke-width': sw[t], fill: 'none', 'stroke-opacity': t > 2 ? .6 : 1, 'vector-effect': 'non-scaling-stroke' }, g); });
+  txt(g, L - 5, hgt - 4, UN(), 11, { anchor: 'end', weight: 700, fill: '#555' });
+  if (tape) {
+    const c = mk('g', { 'data-drag': 'case', style: 'cursor:ew-resize' }, g);
+    mk('rect', { x: L, y: -14, width: 120, height: hgt + 28, rx: 16, fill: '#1f2937' }, c);
+    mk('line', { x1: L, y1: 0, x2: L, y2: hgt, stroke: '#f7d046', 'stroke-width': 3 }, c);
+    txt(c, L + 62, hgt / 2 + 5, S.locked ? '🔒' : '⇔ pull', 16, { fill: '#e5e7eb' });
+  }
+  applyLinear();
+}
+function applyLinear() {
+  if (linG) linG.setAttribute('transform', `translate(${S.ruler.x} ${S.ruler.y}) rotate(${S.ruler.rot})`);
+}
+function clampRuler() {
+  const r = S.ruler, tape = S.tool === 'tape', hgt = tape ? 44 : 56, T = r.len * S.obj.bs + (tape ? 120 : 0);
+  if (r.rot === 0) { r.x = clamp(r.x, 60 - T, W - 60); r.y = clamp(r.y, 14, H - hgt - 4); }
+  else { r.x = clamp(r.x, 14, W - hgt - 4); r.y = clamp(r.y, 60, H - 60 + T); }
+}
+const localX = p => S.ruler.rot === 0 ? p.x - S.ruler.x : S.ruler.y - p.y;
+
+/* ---- vernier caliper ---- */
+const CAL = { sc: 10, X0: 40, Y: 150 };
+let calSlider = null;
+function buildCaliper() {
+  const { sc, X0, Y } = CAL, o = S.obj, n = S.cal.n, size = sizeMM();
+  const g = mk('g', {}, gTool);
+  mk('rect', { x: X0 - 26, y: Y - 38, width: 960, height: 66, fill: '#d5dae1', stroke: '#7a8494', 'stroke-width': 1.2 }, g);
+  drawClamp(g, o, X0, Y + 28 + 150, sc, size);
+  mk('rect', { x: X0 - 26, y: Y + 28, width: 26, height: 250, fill: '#aab3c0', stroke: '#6b7686' }, g);
+  mk('path', { d: `M${X0} ${Y}H${X0 + 920}`, stroke: '#222', 'stroke-width': 1, fill: 'none', 'vector-effect': 'non-scaling-stroke' }, g);
+  const t = [[], [], []];
+  for (let i = 0; i <= 92; i++) {
+    const k = i % 10 === 0 ? 2 : i % 5 === 0 ? 1 : 0, x = X0 + i * sc;
+    t[k].push(`M${x} ${Y}v${[12, 18, 24][k]}`);
+    if (i % 10 === 0) txt(g, x, Y - 8, i, 12);
+  }
+  t.forEach((a, k) => mk('path', { d: a.join(''), stroke: '#111', 'stroke-width': [1, 1.3, 1.6][k], fill: 'none', 'vector-effect': 'non-scaling-stroke' }, g));
+  txt(g, X0 + 935, Y - 24, 'mm', 12, { anchor: 'end', weight: 700, fill: '#555' });
+  const sl = calSlider = mk('g', { 'data-drag': 'slider', style: 'cursor:ew-resize' }, g);
+  const span = (n - 1) * sc;
+  mk('rect', { x: 0, y: Y + 28, width: span + 70, height: 58, fill: '#9db4cf', stroke: S.locked ? '#16a34a' : '#5b708c', 'stroke-width': S.locked ? 3 : 1.2 }, sl);
+  mk('rect', { x: 0, y: Y + 28, width: 28, height: 250, fill: '#8fa6c2', stroke: '#5b708c' }, sl);
+  const a = [[], [], []];
+  for (let i = 0; i <= n; i++) {
+    const x = i * (n - 1) / n * sc, k = i === 0 ? 3 : i % (n / 2) === 0 ? 2 : i % (n / 10) === 0 ? 1 : 0;
+    if (k === 3) mk('path', { d: `M${x} ${Y+28}v-24`, stroke: '#c1121f', 'stroke-width': 1.6, fill: 'none', 'vector-effect': 'non-scaling-stroke' }, sl);
+    else a[k].push(`M${x} ${Y+28}v-${[12, 18, 24][k]}`);
+  }
+  a.forEach((p, k) => p.length && mk('path', { d: p.join(''), stroke: '#111', 'stroke-width': [1, 1.3, 1.6][k], fill: 'none', 'vector-effect': 'non-scaling-stroke' }, sl));
+  for (let j = 0; j <= 10; j++) txt(sl, j * (n / 10) * (n - 1) / n * sc, Y + 28 + 20, j, 11, { fill: j === 0 ? '#c1121f' : '#111', weight: j === 0 ? 700 : 400 });
+  txt(sl, span + 40, Y + 28 + 44, S.locked ? '🔒' : '↔', 18, { fill: '#33415c' });
+  applyCaliper();
+}
+function applyCaliper() { if (calSlider) calSlider.setAttribute('transform', `translate(${CAL.X0 + S.cal.p * CAL.sc} 0)`); }
+
+/* ---- micrometer screw gauge ---- */
+const MIC = { sc: 12, XA: 90, YA: 270, Xb0: 480, R: 46 };
+let micSp = null, micTh = null, micMarks = null;
+function buildMic() {
+  const { sc, XA, YA, Xb0, R } = MIC, o = S.obj, size = sizeMM();
+  const g = mk('g', {}, gTool);
+  mk('path', { d: `M48 ${YA} C 10 ${YA+110} 60 ${YA+260} 250 ${YA+260} S 420 ${YA+200} 430 ${YA+40}`, fill: 'none', stroke: '#3b82c4', 'stroke-width': 38, 'stroke-linecap': 'round' }, g);
+  mk('rect', { x: 30, y: YA - 13, width: 60, height: 26, fill: '#9aa5b5', stroke: '#5b6573' }, g);
+  drawClamp(g, o, XA, YA, sc, size);
+  micSp = mk('g', {}, g);
+  mk('rect', { x: XA, y: YA - 12, width: Xb0 - XA + 10, height: 24, fill: '#c4cbd6', stroke: '#6b7686' }, micSp);
+  mk('rect', { x: Xb0 - 70, y: YA - 36, width: 70, height: 72, fill: '#3b82c4', stroke: '#1e4f86' }, g);
+  mk('rect', { x: Xb0, y: YA - 26, width: 312, height: 52, fill: '#e5e7eb', stroke: '#8a93a0' }, g);
+  mk('path', { d: `M${Xb0} ${YA}H${Xb0 + 310}`, stroke: '#111', 'stroke-width': 1.2, fill: 'none', 'vector-effect': 'non-scaling-stroke' }, g);
+  const up = [], dn = [];
+  for (let m = 0; m <= 25; m++) {
+    const x = Xb0 + m * sc; up.push(`M${x} ${YA}v-${m % 5 === 0 ? 20 : 14}`);
+    if (m % 5 === 0) txt(g, x, YA + 22, m, 10);
+    if (m < 25) dn.push(`M${x + sc / 2} ${YA}v10`);
+  }
+  mk('path', { d: up.join(''), stroke: '#111', 'stroke-width': 1.2, fill: 'none', 'vector-effect': 'non-scaling-stroke' }, g);
+  mk('path', { d: dn.join(''), stroke: '#111', 'stroke-width': 1, fill: 'none', 'vector-effect': 'non-scaling-stroke' }, g);
+  micTh = mk('g', { 'data-drag': 'thimble', style: 'cursor:ew-resize' }, g);
+  mk('rect', { x: Xb0, y: YA - R, width: 125, height: 2 * R, fill: '#d3d9e2', stroke: S.locked ? '#16a34a' : '#7b8494', 'stroke-width': S.locked ? 3 : 1.2 }, micTh);
+  mk('rect', { x: Xb0, y: YA - R, width: 6, height: 2 * R, fill: '#aeb6c3' }, micTh);
+  mk('rect', { x: Xb0 + 125, y: YA - 32, width: 50, height: 64, rx: 6, fill: '#4b5563' }, micTh);
+  txt(micTh, Xb0 + 150, YA + 6, S.locked ? '🔒' : '↻', 18, { fill: '#e5e7eb' });
+  micMarks = mk('g', {}, micTh);
+  applyMic();
+}
+function applyMic() {
+  const { sc, YA, Xb0, R } = MIC, p = S.mic.p;
+  micSp.setAttribute('transform', `translate(${p * sc} 0)`);
+  micTh.setAttribute('transform', `translate(${p * sc} 0)`);
+  micMarks.textContent = '';
+  const v = ((p / 0.5) % 1) * 50, path = [];
+  for (let k = 0; k < 50; k++) {
+    const d = (((k - v + 25) % 50) + 50) % 50 - 25;
+    if (Math.abs(d) > 12.4) continue;
+    const y = YA - R * Math.sin(2 * Math.PI * d / 50);
+    path.push(`M${Xb0 + 1} ${y}h${k % 5 === 0 ? 24 : 14}`);
+    if (k % 5 === 0) txt(micMarks, Xb0 + 30, y + 3.5, k, 10, { anchor: 'start' });
+  }
+  mk('path', { d: path.join(''), stroke: '#111', 'stroke-width': 1.1, fill: 'none', 'vector-effect': 'non-scaling-stroke' }, micMarks);
+}
+
+/* ---------------------------------------------------------------- magnifier */
+const lensR = () => { const w = svg.getBoundingClientRect().width || 800; return w < 520 ? 165 : w < 760 ? 140 : 120; };
+const zFromT = t => 2 * Math.pow(75, t / 100);
+const tFromZ = z => 100 * Math.log(z / 2) / Math.log(75);
+function autoZoom() {
+  if (isLin()) return clamp(36 / (S.ruler.step * S.obj.bs), 2, 150);
+  return S.tool === 'caliper' ? 4 : 7;
+}
+function placeLens() { S.lens.x = 850; S.lens.y = 540; S.lensMoved = false; }
+function updateLens() {
+  const L = S.lens, R = lensR(), g = $('lensG');
+  g.setAttribute('visibility', 'visible');
+  for (const id of ['lensClipC', 'lensBg']) { const c = $(id); c.setAttribute('cx', L.x); c.setAttribute('cy', L.y); c.setAttribute('r', R); }
+  for (const id of ['lensRing', 'lensGlass']) { const c = $(id); c.setAttribute('cx', L.x); c.setAttribute('cy', L.y); c.setAttribute('r', R); }
+  const h = $('lensHandle'), k = R * .7071;
+  h.setAttribute('x1', L.x + k); h.setAttribute('y1', L.y + k); h.setAttribute('x2', L.x + k + R * .55); h.setAttribute('y2', L.y + k + R * .55);
+  $('lensUse').setAttribute('transform', `translate(${L.x} ${L.y}) scale(${L.z}) translate(${-L.x} ${-L.y})`);
+  const x1 = $('lensX1'), x2 = $('lensX2');
+  x1.setAttribute('x1', L.x); x1.setAttribute('x2', L.x); x1.setAttribute('y1', L.y - R); x1.setAttribute('y2', L.y + R);
+  x2.setAttribute('x1', L.x - R); x2.setAttribute('x2', L.x + R); x2.setAttribute('y1', L.y); x2.setAttribute('y2', L.y);
+}
+function syncZoomUI() {
+  $('zoom').value = tFromZ(S.lens.z);
+  $('zoomV').textContent = '×' + (S.lens.z < 10 ? S.lens.z.toFixed(1) : Math.round(S.lens.z));
+}
+$('zoom').oninput = e => { S.lens.z = zFromT(+e.target.value); S.lens.auto = false; updateLens(); syncZoomUI(); };
+$('zoomAuto').onclick = () => { S.lens.auto = true; S.lens.z = autoZoom(); updateLens(); syncZoomUI(); };
+svg.addEventListener('wheel', e => {
+  const p = toStage(e);
+  if (Math.hypot(p.x - S.lens.x, p.y - S.lens.y) > lensR()) return;
+  e.preventDefault();
+  S.lens.z = clamp(S.lens.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), 2, 150); S.lens.auto = false;
+  updateLens(); syncZoomUI();
+}, { passive: false });
+window.addEventListener('resize', () => { if (S.screen === 'measure') updateLens(); });
+
+/* ---------------------------------------------------------------- pointer handling */
+function toStage(e) {
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return { x: q.x, y: q.y };
+}
+let drag = null;
+svg.addEventListener('pointerdown', e => {
+  const t = e.target.closest && e.target.closest('[data-drag]');
+  if (!t) return;
+  const k = t.getAttribute('data-drag');
+  if (k === 'lens') S.lensMoved = true;
+  e.preventDefault();
+  try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+  const p = toStage(e);
+  drag = { k, p0: p, r0: { x: S.ruler.x, y: S.ruler.y }, c0: S.cal.p, m0: S.mic.p, l0: { x: S.lens.x, y: S.lens.y } };
+  if (k === 'case') drag.off = localX(p) - S.ruler.len * S.obj.bs;
+});
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = toStage(e), dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
+  switch (drag.k) {
+    case 'ruler': S.ruler.x = drag.r0.x + dx; S.ruler.y = drag.r0.y + dy; clampRuler(); applyLinear(); break;
+    case 'case': { const o = S.obj; S.ruler.len = clamp((localX(p) - drag.off) / o.bs, 1, o.lens[o.lens.length - 1]); buildTool(); break; }
+    case 'slider': { const size = sizeMM(); let v = clamp(drag.c0 + dx / CAL.sc, size, 40); if (v < size + 2) v = size; S.cal.p = v; applyCaliper(); break; }
+    case 'thimble': { const size = sizeMM(); let v = clamp(drag.m0 + dx / MIC.sc, size, 25); if (v < size + 1) v = size; S.mic.p = v; applyMic(); break; }
+    case 'lens': S.lens.x = clamp(drag.l0.x + dx, 0, W); S.lens.y = clamp(drag.l0.y + dy, 0, H); updateLens(); updateSteps(); break;
+  }
+});
+const endDrag = () => { drag = null; };
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+
+/* ---------------------------------------------------------------- panels */
+function renderAll() {
+  buildObject(); buildTool(); buildGuides();
+  renderTitle(); renderToolCard(); renderAns(); renderHow();
+  if (S.lens.auto) S.lens.z = autoZoom();
+  updateLens(); syncZoomUI(); updateHint(); updateSteps();
+}
+function renderTitle() {
+  const o = S.obj;
+  $('btnNew').hidden = S.level !== 1; $('btnNew').onclick = startL1;
+  $('mTitle').textContent = S.level === 1 ? 'Level 1 · Measure the rectangle' : `${o.emoji} ${o.name} · ${TOOLS[S.tool].name}`;
+  const tb = $('dimTabs'); tb.innerHTML = '';
+  if (o.dims.length > 1) o.dims.forEach((d, i) => {
+    const b = document.createElement('button'); b.className = 'tab' + (i === S.dimIdx ? ' on' : '');
+    b.textContent = d.label + (S.ok[i] ? ' ✓' : ''); b.onclick = () => setDim(i); tb.appendChild(b);
+  });
+}
+function stepLabel(r) { return fmt(r * S.obj.base * UK()) + ' ' + UN(); }
+function renderToolCard() {
+  const c = $('toolCard'), o = S.obj, dis = '';
+  let h = `<h3>${TOOLS[S.tool].name}</h3>`;
+  if (S.tool === 'ruler') {
+    h += `<div class="row"><label for="selLen">Length</label><select id="selLen" ${dis}>${o.lens.map(l => `<option value="${l}" ${l === S.ruler.len ? 'selected' : ''}>${fmt(l * o.base * UK())} ${UN()}</option>`).join('')}</select></div>`;
+  }
+  if (isLin()) {
+    h += `<div class="row"><label for="selUnit">Unit</label><select id="selUnit">${o.units.map((x, i) => `<option value="${i}" ${i === (S.ruler.u || 0) ? 'selected' : ''}>${x.n}</option>`).join('')}</select></div>`;
+    const arr = S.tool === 'ruler' ? STEPS : TAPE_STEPS;
+    h += `<div class="row"><label for="selStep">Finest scale</label><select id="selStep" ${dis}>${arr.map(s => `<option value="${s}" ${s === S.ruler.step ? 'selected' : ''}>${stepLabel(s)}</option>`).join('')}</select></div><p class="small" style="margin:2px 0 6px">Finest scale = <b>resolution</b>: the smallest amount this tool can read accurately.</p>`;
+  }
+  if (S.tool === 'caliper') {
+    h += `<div class="row"><label for="selCal">Vernier</label><select id="selCal" ${dis}>${CAL_N.map(n => `<option value="${n}" ${n === S.cal.n ? 'selected' : ''}>${n} divisions · ${fmt(1 / n)} mm</option>`).join('')}</select></div><p class="small" style="margin:2px 0 6px">Vernier precision = <b>resolution</b>: the smallest amount this tool can read accurately.</p>`;
+  }
+  if (S.tool === 'mic') h += `<p class="small" style="margin:4px 0">Precision 0.01 mm · range 0–25 mm</p>`;
+  h += `<div class="btns">`;
+  if (isLin()) h += `<button id="btnRot" class="btn" ${dis}>⟲ Rotate</button>`;
+  h += `</div>`;
+  c.innerHTML = h;
+  const on = (id, ev, fn) => { const e = $(id); if (e) e[ev] = fn; };
+  on('selLen', 'onchange', e => { S.ruler.len = +e.target.value; clampRuler(); buildTool(); });
+  on('selUnit', 'onchange', e => { S.ruler.u = +e.target.value; buildTool(); renderToolCard(); renderAns(); });
+  on('selStep', 'onchange', e => { S.ruler.step = +e.target.value; if (S.lens.auto) S.lens.z = autoZoom(); buildTool(); renderAns(); });
+  on('selCal', 'onchange', e => { S.cal.n = +e.target.value; buildTool(); renderHow(); });
+  on('btnRot', 'onclick', () => { S.ruler.rot = S.ruler.rot === 0 ? -90 : 0; clampRuler(); applyLinear(); });
+}
+function updateHint() {
+  const d = curDim(), h = d.axis === 'h';
+  const a = h ? 'left' : 'bottom', b = h ? 'right' : 'top';
+  let m;
+  if (S.tool === 'ruler') m = `Drag the ruler so its 0 mark sits on the ${a} edge of the object (the red dashed lines show the edges). Use Rotate to turn it. Then drag the 🔍 magnifier to the far edge and read the scale. Zoom out for the big digits, zoom in for the last digit.`;
+  else if (S.tool === 'tape') m = `Drag the tape so the hook touches the ${a} edge, then drag the black case to pull the tape past the ${b} edge. Drag the 🔍 magnifier to the edges and read the scale.`;
+  else if (S.tool === 'caliper') m = 'Drag the sliding jaw until both jaws grip the object (it snaps shut when close). Then drag the 🔍 magnifier: read the main scale just left of the vernier 0 (red), then find the vernier line that lines up with a main-scale line.';
+  else m = 'Drag the thimble left or right until the two faces grip the object (it snaps shut when close). Then drag the 🔍 magnifier: read the sleeve marks, then the thimble mark on the long horizontal line, and estimate one more digit.';
+  $('hint').innerHTML = m;
+}
+function updateSteps() {
+  const any = [...document.querySelectorAll('#ansCard input')].some(i => i.type === 'radio' ? i.checked : i.value.trim() !== '');
+  const cur = any ? 2 : S.lensMoved ? 1 : 0;
+  [...document.querySelectorAll('#steps li')].forEach((li, i) => { li.className = i < cur ? 'done' : i === cur ? 'cur' : ''; });
+}
+function renderAns() {
+  S.after = null;
+  const c = $('ansCard'), d = curDim(), o = S.obj;
+  if (!isLin()) {
+    c.innerHTML = `<h3>Your measurement</h3><label for="rA">${d.label}</label><div class="in"><input id="rA" type="text" inputmode="decimal" autocomplete="off"><span class="u">mm</span></div><div style="height:8px"></div><button id="btnCheck" class="btn pri">Check my answer</button><div id="fb" class="fb"></div>`;
+    c.querySelectorAll('input').forEach(i => { i.oninput = updateSteps; i.onkeydown = e => { if (e.key === 'Enter') check(); }; });
+    $('btnCheck').onclick = check; return;
+  }
+  const st = fmt(S.ruler.step * o.base * UK()), u = UN();
+  c.innerHTML = `<h3>Your reading</h3>
+  <p class="qt"><b>1.</b> Look at the far edge of the object (the end that is not at 0). Does it fall <u>exactly on a mark</u>?</p>
+  <div class="opts"><label><input type="radio" name="on" value="yes"> Yes</label> <label><input type="radio" name="on" value="no"> No</label></div>
+  <div id="sYes" hidden><p class="qt"><b>2.</b> Which mark is it?</p><div class="in"><input id="mk" type="text" inputmode="decimal" autocomplete="off"><span class="u">${u}</span></div><div class="calc">Your measurement = <b id="calcY">—</b></div><div id="nextBoxY"></div></div>
+  <div id="sNo" hidden>
+    <p class="qt"><b>2.</b> Between which two marks is it?</p>
+    <div class="in"><input id="lo" type="text" inputmode="decimal" autocomplete="off" placeholder="lower"><span class="u">and</span><input id="hi" type="text" inputmode="decimal" autocomplete="off" placeholder="upper"><span class="u">${u}</span></div>
+    <p class="qt"><b>3.</b> The value is more than <b id="loT">the lower mark</b>, but the extra part is less than <b>1 division (${st} ${u})</b>. Estimate how many <u>tenths of a division</u> it is more. Give <u>one digit</u> (1–9).</p>
+    <div class="in"><input id="dg" type="text" inputmode="numeric" maxlength="1" style="max-width:5em" autocomplete="off"><span class="u">tenths</span></div>
+    <p class="qt" id="sumLine" hidden style="background:#eef3ff;border-radius:8px;padding:6px 10px"></p>
+    <div class="calc">Your measurement = <b id="calcN">—</b></div>
+    <div id="sNear" hidden><p class="qt"><b>4.</b> Report the measurement to the <u>nearest mark</u> on the finest scale:</p><div class="opts"><label><input type="radio" name="pick" value="lo"> <span class="pl">lower</span></label> <label><input type="radio" name="pick" value="hi"> <span class="ph">upper</span></label></div></div>
+    <div id="sTie" hidden><p class="qt"><b>4.</b> The value looks the same distance from both marks. If you had to pick one as an approximation, which would you pick?</p><div class="opts"><label><input type="radio" name="pick" value="lo"> <span class="pl">lower</span></label> <label><input type="radio" name="pick" value="hi"> <span class="ph">upper</span></label></div></div>
+    <div class="small" id="q4fb" style="margin:4px 0"></div>
+    <div id="nextBoxN"></div>
+  </div>
+  <div id="chk"><button id="btnCheck" class="btn pri">Check my answer</button><div id="fb" class="fb"></div></div>`;
+  const upd = () => {
+    const a = linAns();
+    $('sYes').hidden = a.on !== 'yes'; $('sNo').hidden = a.on !== 'no';
+    const lo = parseNum(a.lo), hi = parseNum(a.hi);
+    $('loT').textContent = isNaN(lo) ? 'the lower mark' : `${a.lo} ${u}`;
+    c.querySelectorAll('.pl').forEach(e => e.textContent = isNaN(lo) ? 'lower mark' : `${a.lo} ${u}`);
+    c.querySelectorAll('.ph').forEach(e => e.textContent = isNaN(hi) ? 'upper mark' : `${a.hi} ${u}`);
+    const dgOk = /^[1-9]$/.test(a.dg);
+    const stN = S.ruler.step * o.base * UK(), fN = dp(String(stN)), eN = estDp(stN), mkOk = !isNaN(lo) && Math.abs(lo / stN - Math.round(lo / stN)) < 1e-6;
+    $('sumLine').hidden = !(dgOk && mkOk);
+    if (dgOk && mkOk) $('sumLine').innerHTML = `So the measurement can be written as <b>${(lo + (+a.dg) * stN / 10).toFixed(eN)} ${u}</b> — <b>${lo.toFixed(fN)}</b> is certain (read from the scale) and <b>${((+a.dg) * stN / 10).toFixed(eN)}</b> is estimated.`;
+    $('sNear').hidden = !dgOk; $('sTie').hidden = true;
+    const mv = parseNum(a.mk);
+    $('calcY').textContent = a.on === 'yes' && !isNaN(mv) && Math.abs(mv / stN - Math.round(mv / stN)) < 1e-6 ? mv.toFixed(fN) + ' ' + u : '—';
+    $('calcN').textContent = dgOk && mkOk ? (lo + (+a.dg) * stN / 10).toFixed(eN) + ' ' + u : '—';
+    const chk = $('chk');
+    if (a.on === 'no') { if (chk.previousElementSibling !== $('calcN').parentNode) $('calcN').parentNode.after(chk); }
+    else if (a.on === 'yes') { if (chk.previousElementSibling !== $('calcY').parentNode) $('calcY').parentNode.after(chk); }
+    const q4 = $('q4fb');
+    if (a.on === 'no' && dgOk && a.pick) {
+      const d = +a.dg, ok = d === 5 || (d < 5 ? a.pick === 'lo' : a.pick === 'hi');
+      q4.textContent = ok ? '✓ Correct' : '✗ Not correct';
+    } else q4.textContent = '';
+    if (S.after && S.passSig !== linSig()) { S.after = null; $('fb').className = 'fb'; $('fb').innerHTML = ''; }
+    renderNext();
+    updateSteps();
+  };
+  c.querySelectorAll('input').forEach(i => { i.addEventListener('input', upd); i.addEventListener('change', upd); i.onkeydown = e => { if (e.key === 'Enter') check(); }; });
+  $('btnCheck').onclick = check;
+}
+function linAns() {
+  const g = id => ($(id) ? $(id).value.trim() : ''), r = n => { const e = document.querySelector(`#ansCard input[name=${n}]:checked`); return e ? e.value : ''; };
+  const dg = $('sNear') && !$('sNear').hidden ? 'near' : 'tie';
+  let pick = ''; const box = dg === 'near' ? $('sNear') : $('sTie');
+  if (box) { const e = box.querySelector('input[name=pick]:checked'); pick = e ? e.value : ''; }
+  return { on: r('on'), mk: g('mk'), lo: g('lo'), hi: g('hi'), dg: g('dg'), pick };
+}
+function linSig() { const a = linAns(); return [a.on, a.mk, a.lo, a.hi, a.dg].join('|'); }
+function q4Resolved() {
+  const a = linAns();
+  if (a.on === 'yes') return true;
+  if (a.on !== 'no' || !/^[1-9]$/.test(a.dg) || !a.pick) return false;
+  const d = +a.dg; return d === 5 || (d < 5 ? a.pick === 'lo' : a.pick === 'hi');
+}
+function renderNext() {
+  ['nextBoxN', 'nextBoxY'].forEach(id => { const e = $(id); if (e) e.innerHTML = ''; });
+  if (!S.after || !isLin() || S.passSig !== linSig() || !q4Resolved()) return;
+  const host = $(linAns().on === 'yes' ? 'nextBoxY' : 'nextBoxN');
+  host.innerHTML = S.after.html; S.after.bind(host);
+}
+function linReading() {
+  const o = S.obj, u = UN(), st = S.ruler.step * o.base * UK(), f = dp(String(st)), a = linAns();
+  const isMark = x => Math.abs(x / st - Math.round(x / st)) < 1e-6;
+  if (!a.on) return { msg: 'Answer question 1 first.' };
+  if (a.on === 'yes') {
+    const m = parseNum(a.mk);
+    if (isNaN(m)) return { msg: 'Enter the mark.' };
+    if (!isMark(m)) return { msg: `The marks on this scale are ${fmt(st)} ${u} apart, so ${a.mk} is not a mark.` };
+    return { val: m, str: m.toFixed(f), est: false };
+  }
+  const lo = parseNum(a.lo), hi = parseNum(a.hi);
+  if (isNaN(lo) || isNaN(hi)) return { msg: 'Enter the two marks.' };
+  if (!isMark(lo) || Math.abs(hi - lo - st) > 1e-6 * st) return { msg: `The two marks must be neighbours on your scale, ${fmt(st)} ${u} apart.` };
+  if (!/^[1-9]$/.test(a.dg)) return { msg: 'Estimate one digit from 1 to 9.' };
+  const d = +a.dg;
+  const val = lo + d * st / 10;
+  return { val, str: val.toFixed(estDp(st)), est: true };
+}
+function renderHow() {
+  const t = S.tool; let h = '<details><summary>How to read this tool</summary>';
+  if (t === 'ruler') h += '<ol><li>Find the last <b>numbered</b> mark before the edge.</li><li>Count the small marks after it — these digits are <b>certain</b>.</li><li>Estimate <b>one more digit</b> between the two finest marks.</li><li>Length = reading at one edge − reading at the other.</li></ol>';
+  if (t === 'tape') h += '<ol><li>The hook is the 0 of the tape: put it on the first edge.</li><li>Pull the tape out past the other edge.</li><li>Read where the other edge crosses the tape, as with a ruler: certain digits, then one estimated digit.</li></ol>';
+  if (t === 'caliper') h += `<ol><li>Main scale: read mm at the mark just <b>left of the vernier 0</b>.</li><li>Vernier: find the line that lines up exactly with a main-scale line. Call its number <i>k</i>.</li><li>Reading = main + <i>k</i> × ${fmt(1 / S.cal.n)} mm.</li></ol><p>Example (0.1 mm vernier): main 17 mm, line 5 lines up → 17 + 5×0.1 = 17.5 mm.</p>`;
+  if (t === 'mic') h += '<ol><li>Sleeve: whole mm from the upper marks, plus <b>0.5 mm</b> if the lower half-mm mark is also showing.</li><li>Thimble: the number lined up with the long horizontal line × 0.01 mm. Estimate one more digit.</li><li>Add them. Example: 7 mm + 0.5 mm + 0.37 mm = 7.87 mm.</li></ol>';
+  c_(h + '</details>');
+  function c_(x) { $('howCard').innerHTML = x; }
+}
+function say(kind, html) { const f = $('fb'); f.className = 'fb ' + kind; f.innerHTML = html; }
+
+/* ---------------------------------------------------------------- checking */
+function check() {
+  const d = curDim(), o = S.obj;
+  let val, trueV, tol, unit, finest = null, str;
+  if (isLin()) {
+    const r = linReading();
+    if (r.msg) return say('warn', r.msg);
+    S.tmpEst = r.est; val = r.val; trueV = d.value * UK(); tol = d.tol * UK(); unit = UN(); finest = S.ruler.step * o.base * UK(); str = r.str;
+  } else {
+    const A = parseNum($('rA').value);
+    if (isNaN(A)) return say('warn', 'Enter your measurement first.');
+    val = A; trueV = sizeMM(); tol = S.tool === 'mic' ? 0.006 : 0.6 / S.cal.n; unit = 'mm'; str = $('rA').value.trim();
+  }
+  const err = Math.abs(val - trueV);
+  if (err <= tol + 1e-9) {
+    S.ok[S.dimIdx] = true;
+    if (S.level === 1 && S.dimIdx === 0) { S.reading = str; S.finest = finest; S.readUnit = unit; S.readEst = S.tmpEst; }
+    renderTitle();
+    const all = o.dims.every((_, i) => S.ok[i]);
+    let after;
+    if (!all) {
+      const nxt = o.dims.findIndex((_, i) => !S.ok[i]);
+      after = { html: `<div class="btns"><button class="btn pri" data-a="next">Now measure the ${o.dims[nxt].label.toLowerCase()} →</button></div>`, bind: h => h.querySelector('[data-a=next]').onclick = () => setDim(nxt) };
+    } else if (S.level === 1) {
+      prog.l1 = true; save();
+      after = { html: `<p><b>🎉 Level 1 complete! Level 2 is unlocked.</b></p><div class="btns"><button class="btn" data-a="round">Rounding check</button><button class="btn pri" data-a="l2">Go to Level 2 →</button></div>`,
+        bind: h => { h.querySelector('[data-a=round]').onclick = openRounding; h.querySelector('[data-a=l2]').onclick = openPicker; } };
+    } else {
+      prog.done[o.id + '_' + S.tool] = true; save();
+      after = { html: `<div class="btns"><button class="btn pri" data-a="l2">Choose another object / tool</button></div>`, bind: h => h.querySelector('[data-a=l2]').onclick = openPicker };
+    }
+    if (isLin()) { say('ok', '✓ Correct!'); S.after = after; S.passSig = linSig(); renderNext(); }
+    else { say('ok', '✓ Correct!' + after.html); after.bind($('fb')); }
+    return;
+  }
+  S.after = null; renderNext();
+  say('bad', '✗ Not correct. Try again.');
+}
+
+/* ---------------------------------------------------------------- rounding check (worksheet Q1–Q5) */
+function openRounding() {
+  const str = S.reading || '0', val = parseFloat(str), dlg = $('dlg'), u = S.readUnit || 'cm';
+  const digits = str.split('');
+  const fd = dp(String(S.finest)), fiveType = Math.abs(Math.log10(S.finest) - Math.round(Math.log10(S.finest))) > 0.1;
+  const estimated = S.readEst !== undefined ? S.readEst : (dp(str) > fd) || (fiveType && dp(str) >= fd && dp(str) > 0);
+  const lastIdx = digits.length - 1;
+  const ans = { q1: digits.filter(c => c !== '.').length, q3: roundTo(val, 1), q4: roundTo(val, 0), q5: Number(val.toPrecision(1)) };
+  let selIdx = null;
+  dlg.innerHTML = `<h2>Rounding check</h2><p>Your length reading was <b>${str} ${u}</b>.</p>
+  <div class="q"><b>Q1.</b> How many digits did you use to describe your measurement? <input id="q1" inputmode="numeric"><span class="mark" id="m1"></span></div>
+  <div class="q"><b>Q2.</b> Which digit is the <u>estimated</u> one? (Tap it, or “none”.)<div class="chips" id="chips">${digits.map((c, i) => c === '.' ? '<span class="chip dot">.</span>' : `<button class="chip" data-i="${i}">${c}</button>`).join('')}<button class="chip" data-i="none" style="font-size:.95rem">none</button></div><span class="mark" id="m2"></span></div>
+  <div class="q"><b>Q3.</b> To the nearest 0.1 ${u}, how would you write it? <input id="q3" inputmode="decimal"><span class="mark" id="m3"></span></div>
+  <div class="q"><b>Q4.</b> To the nearest 1 ${u}? <input id="q4" inputmode="decimal"><span class="mark" id="m4"></span></div>
+  <div class="q"><b>Q5.</b> If you may report only <b>one digit</b>, what do you write? <input id="q5" inputmode="decimal"><span class="mark" id="m5"></span></div>
+  <div class="btns"><button class="btn pri" id="qCheck">Check</button><button class="btn" id="qClose">Close</button></div><div id="qNote" class="small" style="margin-top:8px"></div>`;
+  dlg.querySelectorAll('.chip[data-i]').forEach(b => b.onclick = () => { dlg.querySelectorAll('.chip').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); selIdx = b.dataset.i; });
+  const mark = (id, ok) => { const m = $(id); m.textContent = ok ? '✓' : '✗'; m.className = 'mark ' + (ok ? 'ok' : 'bad'); };
+  $('qCheck').onclick = () => {
+    mark('m1', parseInt($('q1').value, 10) === ans.q1);
+    mark('m2', selIdx !== null && (estimated ? +selIdx === lastIdx : selIdx === 'none'));
+    mark('m3', Math.abs(parseNum($('q3').value) - ans.q3) < 1e-9);
+    mark('m4', Math.abs(parseNum($('q4').value) - ans.q4) < 1e-9);
+    mark('m5', Math.abs(parseNum($('q5').value) - ans.q5) < 1e-9);
+    $('qNote').textContent = 'Hint: the digits you read straight from the marks are certain; the last digit you guess between marks is the estimated one. Rounding looks at the digit just after the place you keep.';
+  };
+  $('qClose').onclick = () => dlg.close();
+  dlg.showModal();
+}
+
+/* ---------------------------------------------------------------- go */
+S.screen = 'home';
+renderHome(); show('home');
+// debugging hook for tests
+window.__ML = { S, OBJ, startMeasure, applyMic, applyCaliper, updateLens };
+})();
+</script>
+</body>
+</html>
